@@ -8,9 +8,7 @@
     <UnityAssetRoot>Assets/Plugins/GeometryRaysConverter</UnityAssetRoot>
   </PropertyGroup>
 
-  <UsingTask TaskName="PackUnityPackageTask"
-             TaskFactory="RoslynCodeTaskFactory"
-             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+  <UsingTask TaskName="PackUnityPackageTask" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <DllPath ParameterType="System.String" Required="true" />
       <UnityAssetRoot ParameterType="System.String" Required="true" />
@@ -122,9 +120,11 @@ tarMem.CopyTo(gz);
   </UsingTask>
 
   <Target Name="PackUnityPackage" AfterTargets="Build">
-    <PackUnityPackageTask DllPath="$(TargetPath)"
-                          UnityAssetRoot="$(UnityAssetRoot)"
-                          OutputPath="$(UnityPackageOutput)" />
+    <PackUnityPackageTask DllPath="$(TargetPath)" UnityAssetRoot="$(UnityAssetRoot)" OutputPath="$(UnityPackageOutput)" />
   </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
 
 </Project>

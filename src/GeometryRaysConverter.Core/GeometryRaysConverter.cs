@@ -4,6 +4,6 @@ namespace GeometryRaysConverter.Core
 {
     public class GeometryRaysConverter
     {
-
+        
     }
 }
