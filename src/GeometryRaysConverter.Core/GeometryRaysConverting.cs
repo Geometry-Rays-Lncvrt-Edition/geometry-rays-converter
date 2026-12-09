@@ -111,13 +111,13 @@ namespace GeometryRaysConverter.Core
                                 y -= 9f;
                                 break;
                             case 270:
-                                x -= 9f;
+                                x += 9f;
                                 break;
                             case 180:
                                 y += 9f;
                                 break;
                             case 90:
-                                x += 9f;
+                                x -= 9f;
                                 break;
                         }
                         break;
@@ -142,7 +142,7 @@ namespace GeometryRaysConverter.Core
                         break;
                     case 9:
                         id = 13;
-                        extra += ",128,0.75,129,0.75";
+                        extra += ",128,0.75,129,0.75,111,1";
                         switch (obj.Rotation)
                         {
                             case 0:
@@ -161,7 +161,7 @@ namespace GeometryRaysConverter.Core
                         break;
                     case 24:
                         id = 47;
-                        extra += ",128,0.75,129,0.75";
+                        extra += ",128,0.75,129,0.75,111,1";
                         switch (obj.Rotation)
                         {
                             case 0:
@@ -180,7 +180,7 @@ namespace GeometryRaysConverter.Core
                         break;
                     case 25:
                         id = 660;
-                        extra += ",128,0.75,129,0.75";
+                        extra += ",128,0.75,129,0.75,111,1";
                         switch (obj.Rotation)
                         {
                             case 0:
@@ -332,24 +332,31 @@ namespace GeometryRaysConverter.Core
                         break;
                     case 27:
                         id = 83;
+                        extra += ",121,1";
                         break;
                     case 28:
                         id = 2;
+                        extra += ",121,1";
                         break;
                     case 29:
                         id = 3;
+                        extra += ",121,1";
                         break;
                     case 30:
                         id = 502;
+                        extra += ",121,1";
                         break;
                     case 31:
                         id = 5;
+                        extra += ",121,1";
                         break;
                     case 32:
                         id = 6;
+                        extra += ",121,1";
                         break;
                     case 33:
                         id = 7;
+                        extra += ",121,1";
                         break;
                     default:
                         skip = true;
