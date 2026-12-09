@@ -9,10 +9,20 @@ namespace GeometryRaysConverter.Core
 {
     public class GeometryRaysParsing
     {
+        public static string[] validVersions = {
+            "BETA",
+            "1.3",
+            "1.4",
+            "1.5",
+            "1.6",
+            "F-ALPHA",
+            "F-1.6"
+        };
+
         public static GeometryRaysLevel? ParseLevel(string lvlString)
         {
             var parts = lvlString.Split(";;;");
-            var metadata_pairs = parts[0].Split(";");
+            var metadataPairs = parts[0].Split(";");
             string[] objects = { };
             string[] legacyObjects = { };
 
@@ -23,15 +33,6 @@ namespace GeometryRaysConverter.Core
             }
 
             var levelVersion = "";
-            string[] valid_versions = {
-                "BETA",
-                "1.3",
-                "1.4",
-                "1.5",
-                "1.6",
-                "F-ALPHA",
-                "F-1.6"
-            };
 
             Color backgroundColor = Color.FromArgb(0, 0, 50);
             Color groundColor = Color.FromArgb(0, 0, 50);
@@ -39,14 +40,14 @@ namespace GeometryRaysConverter.Core
             var levelObjects = new List<GeometryRaysObject>();
             int song = 0;
 
-            foreach (var pair in metadata_pairs)
+            foreach (var pair in metadataPairs)
             {
                 var key = pair.Split(":")[0];
                 var value = pair.Split(":")[1];
 
                 if (key == "version")
                 {
-                    if (valid_versions.Contains(value))
+                    if (validVersions.Contains(value))
                     {
                         levelVersion = value;
                     }
@@ -161,12 +162,12 @@ namespace GeometryRaysConverter.Core
                             Hide = (levelVersion == "BETA" ? 0 : int.Parse(xyrid[4])) == 1,
                             ID = objId,
                             Selected = false,
-                            Properties = objId == 23 && levelVersion != "BETA" ? new() {
+                            Properties = objId != 23 || levelVersion == "BETA" ? null : new() {
                                 int.Parse(xyrid[6]),
                                 int.Parse(xyrid[7]),
                                 int.Parse(xyrid[8]),
                                 int.Parse(xyrid[9])
-                            } : null
+                            }
                         });
                     }
                 }
