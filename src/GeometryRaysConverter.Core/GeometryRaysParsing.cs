@@ -118,8 +118,8 @@ namespace GeometryRaysConverter.Core
                         PosX = int.Parse(objectValues["x"]),
                         PosY = int.Parse(objectValues["y"]),
                         Rotation = int.Parse(objectValues["rot"]),
-                        NoTouch = false,
-                        Hide = false,
+                        NoTouch = (objectValues["no_touch"] ?? "0") == "1",
+                        Hide = (objectValues["hide"] ?? "0") == "1",
                         ID = int.Parse(objectValues["id"]),
                         Selected = false,
                         Properties = objectValues["id"] != "23" ? null : new() {
