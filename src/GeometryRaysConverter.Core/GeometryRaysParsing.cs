@@ -15,7 +15,8 @@ namespace GeometryRaysConverter.Core
             "1.4",
             "1.5",
             "1.6",
-            "F-ALPHA"
+            "F-ALPHA",
+            "F-1.6"
         };
 
         public static GeometryRaysLevel? ParseLevel(string lvlString)
@@ -120,6 +121,7 @@ namespace GeometryRaysConverter.Core
                         Rotation = int.Parse(objectValues["rot"]),
                         NoTouch = (objectValues["no_touch"] ?? "0") == "1",
                         Hide = (objectValues["hide"] ?? "0") == "1",
+                        Layer = int.Parse(objectValues["y"] ?? "-1"),
                         ID = int.Parse(objectValues["id"]),
                         Selected = false,
                         Properties = objectValues["id"] != "23" ? null : new() {
@@ -159,6 +161,7 @@ namespace GeometryRaysConverter.Core
                             Rotation = int.Parse(xyrid[2]),
                             NoTouch = (levelVersion == "BETA" ? 0 : int.Parse(xyrid[3])) == 1,
                             Hide = (levelVersion == "BETA" ? 0 : int.Parse(xyrid[4])) == 1,
+                            Layer = -1,
                             ID = objId,
                             Selected = false,
                             Properties = objId != 23 || levelVersion == "BETA" ? null : new() {

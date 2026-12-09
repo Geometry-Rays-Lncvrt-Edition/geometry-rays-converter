@@ -20,6 +20,9 @@ namespace GeometryRaysConverter.Core.Types
         [JsonProperty("hide")]
         public bool Hide { get; set; }
 
+        [JsonProperty("layer")]
+        public int Layer { get; set; }
+
         [JsonProperty("id")]
         public int ID { get; set; }
 
