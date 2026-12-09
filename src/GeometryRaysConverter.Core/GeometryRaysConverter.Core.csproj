@@ -1,0 +1,130 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <UnityPackageOutput>$(MSBuildThisFileDirectory)../../dist/GeometryRaysConverter.unitypackage</UnityPackageOutput>
+    <UnityAssetRoot>Assets/Plugins/GeometryRaysConverter</UnityAssetRoot>
+  </PropertyGroup>
+
+  <UsingTask TaskName="PackUnityPackageTask"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <DllPath ParameterType="System.String" Required="true" />
+      <UnityAssetRoot ParameterType="System.String" Required="true" />
+      <OutputPath ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Using Namespace="System.Security.Cryptography" />
+      <Using Namespace="System.Text" />
+      <Code Type="Fragment" Language="cs">
+<![CDATA[
+byte[] MakeGuidBytes(string input)
+{
+    using var md5 = MD5.Create();
+    return md5.ComputeHash(Encoding.UTF8.GetBytes(input));
+}
+
+string MakeGuidHex(string input)
+{
+    var bytes = MakeGuidBytes(input);
+    var sb = new StringBuilder(bytes.Length * 2);
+    foreach (var b in bytes) sb.Append(b.ToString("x2"));
+    return sb.ToString();
+}
+
+void WriteOctal(byte[] buf, int offset, int length, long value)
+{
+    var oct = Convert.ToString(value, 8).PadLeft(length - 1, '0');
+    var bytes = Encoding.ASCII.GetBytes(oct);
+    Array.Copy(bytes, 0, buf, offset + length - 1 - bytes.Length, bytes.Length);
+    buf[offset + length - 1] = 0;
+}
+
+void WriteEntry(Stream tarStream, string entryName, byte[] data, char typeFlag, long mtime)
+{
+    var header = new byte[512];
+    var nameBytes = Encoding.UTF8.GetBytes(entryName);
+    Array.Copy(nameBytes, 0, header, 0, Math.Min(nameBytes.Length, 100));
+
+    var modeBytes = Encoding.ASCII.GetBytes(typeFlag == '5' ? "0000755\0" : "0000644\0");
+    Array.Copy(modeBytes, 0, header, 100, 8);
+    Array.Copy(Encoding.ASCII.GetBytes("0000000\0"), 0, header, 108, 8);
+    Array.Copy(Encoding.ASCII.GetBytes("0000000\0"), 0, header, 116, 8);
+
+    WriteOctal(header, 124, 12, typeFlag == '5' ? 0 : data.Length);
+    WriteOctal(header, 136, 12, mtime);
+
+    for (var i = 148; i < 156; i++) header[i] = (byte)' ';
+    header[156] = (byte)typeFlag;
+    Array.Copy(Encoding.ASCII.GetBytes("ustar\0"), 0, header, 257, 6);
+    Array.Copy(Encoding.ASCII.GetBytes("00"), 0, header, 263, 2);
+
+    long sum = 0;
+    for (var i = 0; i < 512; i++) sum += header[i];
+    var chk = Convert.ToString(sum, 8).PadLeft(6, '0');
+    Array.Copy(Encoding.ASCII.GetBytes(chk), 0, header, 148, 6);
+    header[154] = 0;
+    header[155] = (byte)' ';
+
+    tarStream.Write(header, 0, 512);
+    if (typeFlag != '5' && data.Length > 0)
+    {
+        tarStream.Write(data, 0, data.Length);
+        var rem = data.Length % 512;
+        if (rem != 0)
+        {
+            var pad = new byte[512 - rem];
+            tarStream.Write(pad, 0, pad.Length);
+        }
+    }
+}
+
+var cleanRoot = UnityAssetRoot.TrimEnd('/').Replace('\\', '/');
+var unityPath = cleanRoot + "/" + Path.GetFileName(DllPath);
+var rootGuid = MakeGuidHex(unityPath + ":folder");
+var assetGuid = MakeGuidHex(unityPath + ":asset");
+var dllBytes = File.ReadAllBytes(DllPath);
+var mtime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+var utf8 = new UTF8Encoding(false);
+
+var folderMeta = "fileFormatVersion: 2\nguid: " + rootGuid + "\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n";
+var assetMeta = "fileFormatVersion: 2\nguid: " + assetGuid + "\nPluginImporter:\n  externalObjects: {}\n  serializedVersion: 2\n  iconMap: {}\n  executionOrder: {}\n  defineConstraints: []\n  isPreloaded: 0\n  isOverridable: 0\n  isExplicitlyReferenced: 0\n  validateReferences: 1\n  overrideReferences: 0\n  normalPlugInImportSettings:\n    internal:\n      win32: {}\n      win64: {}\n      osx: {}\n      linux64: {}\n  platformData: []\n  assetBundleName: \n  assetBundleVariant: \n";
+
+var outDir = Path.GetDirectoryName(OutputPath);
+if (!string.IsNullOrEmpty(outDir)) Directory.CreateDirectory(outDir);
+
+using var tarMem = new MemoryStream();
+WriteEntry(tarMem, rootGuid, Array.Empty<byte>(), '5', mtime);
+WriteEntry(tarMem, rootGuid + "/pathname", utf8.GetBytes(cleanRoot), '0', mtime);
+WriteEntry(tarMem, rootGuid + "/asset.meta", utf8.GetBytes(folderMeta), '0', mtime);
+
+WriteEntry(tarMem, assetGuid, Array.Empty<byte>(), '5', mtime);
+WriteEntry(tarMem, assetGuid + "/pathname", utf8.GetBytes(unityPath), '0', mtime);
+WriteEntry(tarMem, assetGuid + "/asset", dllBytes, '0', mtime);
+WriteEntry(tarMem, assetGuid + "/asset.meta", utf8.GetBytes(assetMeta), '0', mtime);
+
+var eof = new byte[1024];
+tarMem.Write(eof, 0, eof.Length);
+tarMem.Position = 0;
+
+using var fs = File.Create(OutputPath);
+using var gz = new GZipStream(fs, CompressionLevel.Optimal, leaveOpen: false);
+tarMem.CopyTo(gz);
+]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="PackUnityPackage" AfterTargets="Build">
+    <PackUnityPackageTask DllPath="$(TargetPath)"
+                          UnityAssetRoot="$(UnityAssetRoot)"
+                          OutputPath="$(UnityPackageOutput)" />
+  </Target>
+
+</Project>

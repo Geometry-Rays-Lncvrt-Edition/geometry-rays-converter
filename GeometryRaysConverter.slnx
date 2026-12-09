@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GeometryRaysConverter.Cli/GeometryRaysConverter.Cli.csproj" />
+    <Project Path="src/GeometryRaysConverter.Core/GeometryRaysConverter.Core.csproj" />
+  </Folder>
+</Solution>
