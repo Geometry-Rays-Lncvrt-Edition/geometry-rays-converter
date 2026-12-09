@@ -15,8 +15,7 @@ namespace GeometryRaysConverter.Core
             "1.4",
             "1.5",
             "1.6",
-            "F-ALPHA",
-            "F-1.6"
+            "F-ALPHA"
         };
 
         public static GeometryRaysLevel? ParseLevel(string lvlString)
