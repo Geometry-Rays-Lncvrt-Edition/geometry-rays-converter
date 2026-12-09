@@ -1,5 +1,4 @@
-﻿using System;
-using GeometryRaysConverter.Core.Types;
+﻿using GeometryRaysConverter.Core.Types;
 
 namespace GeometryRaysConverter.Core
 {
@@ -13,7 +12,7 @@ namespace GeometryRaysConverter.Core
                 int id = 1;
                 float x = (obj.PosX / (40f / 30f)) + 15f;
                 float y = (480f - obj.PosY) / (40f / 30f) + 15f;
-                obj.Rotation = obj.Rotation % 360;
+                obj.Rotation = ((obj.Rotation % 360) + 360) % 360;
                 bool skip = false;
                 string extra = string.Empty;
                 switch (obj.ID)
@@ -218,13 +217,13 @@ namespace GeometryRaysConverter.Core
                                 y += 14.25f;
                                 break;
                             case 270:
-                                x += 14.25f;
+                                x -= 14.25f;
                                 break;
                             case 180:
                                 y -= 14.25f;
                                 break;
                             case 90:
-                                x -= 14.25f;
+                                x += 14.25f;
                                 break;
                         }
                         break;
